@@ -21,6 +21,7 @@ import logisticsfideexpress.util.Sesion;
 import logisticsfideexpress.util.SeguridadUtil;
 import logisticsfideexpress.util.Validador;
 import logisticsfideexpress.util.ValidadorDocumento;
+import logisticsfideexpress.util.Constantes;
 /**
  * RF05-RF07 (y el registro propio del cliente, RF02).
  */
@@ -63,10 +64,10 @@ public class ClienteService {
             throws ValidacionException, RegistroDuplicadoException {
         Validador.noVacio(nombre, "Nombre");
         Validador.correoValido(correo);
-        Validador.longitudMinima(clave, 6, "Contrasena");
+        Validador.longitudMinima(clave, Constantes.CLAVE_MINIMA, "Contrasena");
         ValidadorDocumento.dniORuc(documento, "Documento");
         Validador.noVacio(razonSocial, "Razon social");
-     ValidadorDocumento.telefono(telefono, "Telefono");
+        ValidadorDocumento.telefono(telefono, "Telefono");
         Validador.noVacio(direccion, "Direccion");
         if (usuarios.buscarPorCorreo(correo) != null) {
             throw new RegistroDuplicadoException("El correo ya esta registrado.");
@@ -145,24 +146,33 @@ public class ClienteService {
     public void actualizarMisDatos(String telefono, String direccion, String nuevaClave)
             throws ValidacionException, OperacionNoPermitidaException {
         Sesion.exigirCliente();
-       ValidadorDocumento.telefono(telefono, "Telefono");
+        ValidadorDocumento.telefono(telefono, "Telefono");
         Validador.noVacio(direccion, "Direccion");
         Cliente c = repo.buscarPorId(Sesion.getUsuario().getId());
         c.setTelefono(telefono.trim());
         c.setDireccion(direccion.trim());
         if (!Validador.esVacio(nuevaClave)) {
-            Validador.longitudMinima(nuevaClave, 6, "Contrasena");
+            Validador.longitudMinima(nuevaClave, Constantes.CLAVE_MINIMA, "Contrasena");
             c.setClaveHash(SeguridadUtil.hash(nuevaClave));
         }
         repo.actualizar(c);
     }
 
-    public void darDeBaja(int id) throws RegistroNoEncontradoException, OperacionNoPermitidaException {
+    /**
+     * Elimina el cliente. Si tiene registros asociados (servicios, facturas),
+     * MySQL lo rechaza y se aplica baja logica. Devuelve true si se borro de
+     * verdad, false si solo se inactivo.
+     */
+    public boolean eliminar(int id) throws RegistroNoEncontradoException, OperacionNoPermitidaException {
         Sesion.exigirAdministrador();
         if (repo.buscarPorId(id) == null) {
             throw new RegistroNoEncontradoException("No existe el cliente solicitado.");
         }
+        if (repo.eliminar(id)) {
+            return true;
+        }
         repo.darDeBaja(id);
+        return false;
     }
 
     /**

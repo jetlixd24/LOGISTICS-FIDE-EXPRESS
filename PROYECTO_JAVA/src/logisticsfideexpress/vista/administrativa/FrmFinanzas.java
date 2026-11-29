@@ -35,7 +35,7 @@ import logisticsfideexpress.vista.componentes.Estilo;
 import logisticsfideexpress.vista.componentes.Formato;
 import logisticsfideexpress.vista.componentes.FrmBase;
 import logisticsfideexpress.vista.componentes.Tema;
-
+import logisticsfideexpress.util.Constantes;
 /**
  * RF35-RF37: cuentas por cobrar (clientes), por pagar (proveedores y
  * transportistas) e historial de pagos.
@@ -226,8 +226,7 @@ public class FrmFinanzas extends FrmBase {
             }
             JTextField txtMonto = Estilo.campo();
             txtMonto.setText(String.format(java.util.Locale.US, "%.2f", f.getSaldo()));
-            JComboBox<String> cmbMetodo = new JComboBox<>(new String[]{"Transferencia", "Efectivo",
-                "Yape", "Plin", "Deposito", "Tarjeta"});
+            JComboBox<String> cmbMetodo = new JComboBox<>(Constantes.METODOS_PAGO);
             cmbMetodo.setFont(Tema.NORMAL);
 
             JPanel form = new JPanel(new GridLayout(0, 1, 0, 6));

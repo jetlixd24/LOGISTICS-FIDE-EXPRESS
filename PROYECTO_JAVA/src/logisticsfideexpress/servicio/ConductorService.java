@@ -46,6 +46,9 @@ public class ConductorService {
         Validador.noVacio(nombre, "Nombre");
         Validador.noVacio(licencia, "Licencia");
         Validador.noVacio(categoria, "Categoria");
+                if (repo.buscarPorDni(dni.trim()) != null) {
+            throw new RegistroDuplicadoException("El DNI ya esta registrado.");
+        }
         if (repo.buscarPorLicencia(licencia.trim().toUpperCase()) != null) {
             throw new RegistroDuplicadoException("La licencia ya esta registrada.");
         }

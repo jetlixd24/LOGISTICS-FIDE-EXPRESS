@@ -249,4 +249,21 @@ public class VehiculoDAO implements IVehiculoDAO {
         }
         return lista;
     }
+    @Override
+public List<Vehiculo> buscarPorTransportista(int idTransportista) {
+    List<Vehiculo> lista = new ArrayList<>();
+    try (Connection cn = ConexionBD.obtener();
+            PreparedStatement ps = cn.prepareStatement(SELECT_BASE
+                    + "WHERE v.id_transportista = ? ORDER BY v.placa")) {
+        ps.setInt(1, idTransportista);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                lista.add(mapear(rs));
+            }
+        }
+    } catch (SQLException e) {
+        throw new AccesoDatosException("No se pudo consultar los vehiculos del transportista.", e);
+    }
+    return lista;
+}
 }

@@ -8,6 +8,7 @@ import logisticsfideexpress.dao.interfaz.ISeguimientoDAO;
 import logisticsfideexpress.dao.interfaz.IServicioDAO;
 import logisticsfideexpress.dao.interfaz.IConductorDAO;
 import logisticsfideexpress.dao.interfaz.IVehiculoDAO;
+import logisticsfideexpress.util.Sesion;
 /**
  *
  * @author JETLI
@@ -30,8 +31,9 @@ import logisticsfideexpress.util.Sesion;
 import logisticsfideexpress.util.Validador;
 
 /**
- * RF26-RF28: el administrador actualiza el avance (EN_RUTA, ENTREGADO) y el cliente consulta
- * la linea de tiempo de sus servicios. Al entregar, se libera el vehiculo y el conductor.
+ * RF26-RF28: el administrador actualiza el avance (EN_RUTA, ENTREGADO) y el
+ * cliente consulta la linea de tiempo de sus servicios. Al entregar, se libera
+ * el vehiculo y el conductor.
  */
 public class SeguimientoService {
 
@@ -41,7 +43,7 @@ public class SeguimientoService {
     private final IConductorDAO conductores;
 
     public SeguimientoService(ISeguimientoDAO repo, IServicioDAO servicios,
-                             IVehiculoDAO vehiculos, IConductorDAO conductores) {
+            IVehiculoDAO vehiculos, IConductorDAO conductores) {
         this.repo = repo;
         this.servicios = servicios;
         this.vehiculos = vehiculos;
@@ -49,30 +51,30 @@ public class SeguimientoService {
     }
 
     /**
-     * RF26/RF27: registra un avance. Transiciones validas:
-     *   ASIGNADO -> EN_RUTA | EN_RUTA -> EN_RUTA (nueva ubicacion) | EN_RUTA -> ENTREGADO.
-     * receptor solo es obligatorio al entregar (RF28).
+     * RF26/RF27: registra un avance. Transiciones validas: ASIGNADO -> EN_RUTA
+     * | EN_RUTA -> EN_RUTA (nueva ubicacion) | EN_RUTA -> ENTREGADO. receptor
+     * solo es obligatorio al entregar (RF28).
      */
     public SeguimientoCarga registrarAvance(int idServicio, EstadoServicio nuevoEstado, String ubicacion,
-                                            String observacion, String receptor)
+            String observacion, String receptor)
             throws ValidacionException, RegistroNoEncontradoException, OperacionNoPermitidaException {
-        Sesion.exigirAdministrador();
+        exigirAdminOTransportista();
         ServicioTransporte s = servicios.buscarPorId(idServicio);
         if (s == null) {
             throw new RegistroNoEncontradoException("No existe el servicio solicitado.");
         }
+        exigirViajePropio(s);
         if (nuevoEstado == null) {
             throw new ValidacionException("Debe indicar el nuevo estado.");
         }
         validarTransicion(s.getEstado(), nuevoEstado);
-        
+
         AsignacionViaje activa = servicios.buscarAsignacionActiva(s);
         if (activa != null && LocalDate.now().isBefore(activa.getFechaSalida())) {
             throw new OperacionNoPermitidaException("No se puede registrar el avance: la fecha de salida del viaje es "
                     + activa.getFechaSalida() + " y hoy es " + LocalDate.now() + ".");
         }
-        
-        
+
         Validador.noVacio(ubicacion, "Ubicacion");
         if (nuevoEstado == EstadoServicio.ENTREGADO) {
             Validador.noVacio(receptor, "Receptor de la entrega");
@@ -91,7 +93,10 @@ public class SeguimientoService {
         return seg;
     }
 
-    /** RF27 / RN07: el administrador ve cualquier servicio; el cliente solo los suyos. */
+    /**
+     * RF27 / RN07: el administrador ve cualquier servicio; el cliente solo los
+     * suyos.
+     */
     public List<SeguimientoCarga> consultar(int idServicio)
             throws RegistroNoEncontradoException, OperacionNoPermitidaException {
         ServicioTransporte s = servicios.buscarPorId(idServicio);
@@ -99,13 +104,16 @@ public class SeguimientoService {
             throw new RegistroNoEncontradoException("No existe el servicio solicitado.");
         }
         boolean propio = Sesion.esCliente() && s.getCliente().getId() == Sesion.getUsuario().getId();
-        if (!Sesion.esAdministrador() && !propio) {
+        boolean viajeMio = Sesion.esTransportista() && s.esTransportadoPor(Sesion.getUsuario().getId());
+        if (!Sesion.esAdministrador() && !propio && !viajeMio) {
             throw new OperacionNoPermitidaException("No tiene permiso para ver el seguimiento de este servicio.");
         }
         return repo.buscarPorServicio(idServicio);
     }
 
-    /** Ultimo avance registrado (o null si aun no hay). */
+    /**
+     * Ultimo avance registrado (o null si aun no hay).
+     */
     public SeguimientoCarga ultimoAvance(int idServicio)
             throws RegistroNoEncontradoException, OperacionNoPermitidaException {
         List<SeguimientoCarga> lista = consultar(idServicio);
@@ -113,17 +121,18 @@ public class SeguimientoService {
     }
 
     // ------------------------------------------------------------------ apoyo
-
     private void validarTransicion(EstadoServicio actual, EstadoServicio nuevo) throws OperacionNoPermitidaException {
         boolean valida = (actual == EstadoServicio.ASIGNADO && nuevo == EstadoServicio.EN_RUTA)
                 || (actual == EstadoServicio.EN_RUTA
-                    && (nuevo == EstadoServicio.EN_RUTA || nuevo == EstadoServicio.ENTREGADO));
+                && (nuevo == EstadoServicio.EN_RUTA || nuevo == EstadoServicio.ENTREGADO));
         if (!valida) {
             throw new OperacionNoPermitidaException("No se puede pasar de " + actual + " a " + nuevo + ".");
         }
     }
 
-    /** Cierra la asignacion activa y libera al vehiculo y al conductor. */
+    /**
+     * Cierra la asignacion activa y libera al vehiculo y al conductor.
+     */
     private void finalizarAsignacion(ServicioTransporte s) {
         AsignacionViaje a = servicios.buscarAsignacionActiva(s);
         if (a == null) {
@@ -143,4 +152,18 @@ public class SeguimientoService {
             conductores.actualizar(c);
         }
     }
+
+    private void exigirAdminOTransportista() throws OperacionNoPermitidaException {
+        if (!Sesion.esAdministrador() && !Sesion.esTransportista()) {
+            throw new OperacionNoPermitidaException(
+                    "Esta operacion es solo para el administrador o el transportista del viaje.");
+        }
+    }
+
+    private void exigirViajePropio(ServicioTransporte s) throws OperacionNoPermitidaException {
+        if (Sesion.esTransportista() && !s.esTransportadoPor(Sesion.getUsuario().getId())) {
+            throw new OperacionNoPermitidaException("Este viaje no esta asignado a uno de tus vehiculos.");
+        }
+    }
+
 }

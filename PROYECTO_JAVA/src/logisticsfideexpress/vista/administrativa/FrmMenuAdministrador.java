@@ -25,7 +25,7 @@ import logisticsfideexpress.vista.componentes.MenuLateral;
 import logisticsfideexpress.vista.componentes.Navegador;
 import logisticsfideexpress.vista.componentes.PanelTarjeta;
 import logisticsfideexpress.vista.componentes.Tema;
-
+import logisticsfideexpress.vista.componentes.Animador;
 /** RF03, RF04: menu principal del administrador con acceso a todos los modulos. */
 public class FrmMenuAdministrador extends JFrame {
 
@@ -84,7 +84,9 @@ public class FrmMenuAdministrador extends JFrame {
         m.item("Transportistas", () -> abrir("FrmTransportistas"));
         m.item("Conductores", () -> abrir("FrmConductores"));
         m.item("Vehiculos", () -> abrir("FrmVehiculos"));
+        m.item("Mantenimientos", () -> abrir("FrmMantenimientos"));
         m.item("Almacen", () -> abrir("FrmAlmacen"));
+        m.item("Proveedores", () -> abrir("FrmProveedores"));
 
         m.seccion("Servicios");
         m.item("Solicitudes y servicios", () -> abrir("FrmServicios"));
@@ -213,7 +215,7 @@ m.item("Finanzas", () -> abrir("FrmFinanzas"));
 
     private void poner(JLabel etiqueta, Conteo conteo) {
         try {
-            etiqueta.setText(String.valueOf(conteo.obtener()));
+            Animador.contarEntero(etiqueta, conteo.obtener());
         } catch (Exception ex) {
             etiqueta.setText("-");
         }

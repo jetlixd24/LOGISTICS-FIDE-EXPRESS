@@ -21,7 +21,7 @@ import logisticsfideexpress.modelo.enums.EstadoServicio;
 import logisticsfideexpress.dao.interfaz.IServicioDAO;
 import logisticsfideexpress.util.Sesion;
 import logisticsfideexpress.util.Validador;
-
+import java.util.ArrayList;
 /**
  * RF29-RF32: gastos del viaje (combustible, peaje, viaticos, otros) y su
  * aprobacion. Solo administrador.
@@ -36,29 +36,63 @@ public class CostoService {
         this.servicios = servicios;
     }
 
-    /**
-     * RF29: registra un gasto PENDIENTE. Solo servicios ya asignados (ASIGNADO,
-     * EN_RUTA o ENTREGADO). fecha en AAAA-MM-DD; si va vacia se usa hoy.
-     */
-    public CostoViaje registrar(int idServicio, String tipo, String monto, String fecha)
-            throws ValidacionException, RegistroNoEncontradoException, OperacionNoPermitidaException {
-        Sesion.exigirAdministrador();
-        ServicioTransporte s = servicios.buscarPorId(idServicio);
-        if (s == null) {
-            throw new RegistroNoEncontradoException("No existe el servicio solicitado.");
-        }
-        EstadoServicio e = s.getEstado();
-        if (e != EstadoServicio.ASIGNADO && e != EstadoServicio.EN_RUTA && e != EstadoServicio.ENTREGADO) {
-            throw new OperacionNoPermitidaException("Solo se registran gastos de servicios asignados, en ruta o entregados.");
-        }
-        Validador.noVacio(tipo, "Tipo de gasto");
-        double importe = Validador.numeroPositivo(monto, "Monto");
-        LocalDate f = Validador.esVacio(fecha) ? LocalDate.now() : Validador.aFecha(fecha, "Fecha");
-        CostoViaje c = new CostoViaje(s, tipo.trim().toLowerCase(), importe, f);
-        repo.guardar(c);
-        return c;
-    }
+/**
+ * RF29: el administrador registra un gasto PENDIENTE. Solo servicios ya asignados
+ * (ASIGNADO, EN_RUTA o ENTREGADO). fecha en AAAA-MM-DD; si va vacia se usa hoy.
+ */
+public CostoViaje registrar(int idServicio, String tipo, String monto, String fecha)
+        throws ValidacionException, RegistroNoEncontradoException, OperacionNoPermitidaException {
+    Sesion.exigirAdministrador();
+    return crear(requerirServicio(idServicio), tipo, monto, fecha);
+}
 
+/** El transportista reporta un gasto de uno de sus viajes; queda PENDIENTE hasta que el admin lo resuelva. */
+public CostoViaje reportarGasto(int idServicio, String tipo, String monto, String fecha)
+        throws ValidacionException, RegistroNoEncontradoException, OperacionNoPermitidaException {
+    Sesion.exigirTransportista();
+    ServicioTransporte s = requerirServicio(idServicio);
+    if (!s.esTransportadoPor(Sesion.getUsuario().getId())) {
+        throw new OperacionNoPermitidaException("Este servicio no esta asignado a uno de tus vehiculos.");
+    }
+    return crear(s, tipo, monto, fecha);
+}
+
+/** Gastos de los servicios transportados por el transportista autenticado. */
+public List<CostoViaje> misGastos() throws OperacionNoPermitidaException {
+    Sesion.exigirTransportista();
+    int id = Sesion.getUsuario().getId();
+    List<CostoViaje> mios = new ArrayList<>();
+    for (CostoViaje c : repo.listar()) {
+        if (c.getServicio().esTransportadoPor(id)) {
+            mios.add(c);
+        }
+    }
+    return mios;
+}
+
+// ------------------------------------------------------------------ apoyo
+private ServicioTransporte requerirServicio(int idServicio) throws RegistroNoEncontradoException {
+    ServicioTransporte s = servicios.buscarPorId(idServicio);
+    if (s == null) {
+        throw new RegistroNoEncontradoException("No existe el servicio solicitado.");
+    }
+    return s;
+}
+
+private CostoViaje crear(ServicioTransporte s, String tipo, String monto, String fecha)
+        throws ValidacionException, OperacionNoPermitidaException {
+    EstadoServicio e = s.getEstado();
+    if (e != EstadoServicio.ASIGNADO && e != EstadoServicio.EN_RUTA && e != EstadoServicio.ENTREGADO) {
+        throw new OperacionNoPermitidaException("Solo se registran gastos de servicios asignados, en ruta o entregados.");
+    }
+    Validador.noVacio(tipo, "Tipo de gasto");
+    double importe = Validador.numeroPositivo(monto, "Monto");
+    LocalDate f = Validador.esVacio(fecha) ? LocalDate.now() : Validador.aFecha(fecha, "Fecha");
+    CostoViaje c = new CostoViaje(s, tipo.trim().toLowerCase(), importe, f);
+    c.setReportadoPor(Sesion.getUsuario());
+    repo.guardar(c);
+    return c;
+}
     /**
      * RF31: aprueba un gasto PENDIENTE.
      */

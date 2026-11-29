@@ -32,7 +32,7 @@ import logisticsfideexpress.vista.componentes.MenuLateral;
 import logisticsfideexpress.vista.componentes.Navegador;
 import logisticsfideexpress.vista.componentes.PanelTarjeta;
 import logisticsfideexpress.vista.componentes.Tema;
-
+import logisticsfideexpress.vista.componentes.Animador;
 /** RF03, RF04, RF06, RF07: menu del cliente y edicion de sus propios datos. */
 public class FrmMenuCliente extends JFrame {
 
@@ -301,7 +301,7 @@ public class FrmMenuCliente extends JFrame {
 
     private void poner(JLabel etiqueta, Conteo conteo) {
         try {
-            etiqueta.setText(String.valueOf(conteo.obtener()));
+            Animador.contarEntero(etiqueta, conteo.obtener());
         } catch (Exception ex) {
             etiqueta.setText("-");
         }

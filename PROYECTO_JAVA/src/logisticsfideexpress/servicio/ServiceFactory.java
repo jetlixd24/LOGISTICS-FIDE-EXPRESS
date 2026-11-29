@@ -8,8 +8,6 @@ package logisticsfideexpress.servicio;
  *
  * @author JETLI
  */
-
-
 import logisticsfideexpress.dao.ClienteDAO;
 import logisticsfideexpress.dao.ConductorDAO;
 import logisticsfideexpress.dao.CostoDAO;
@@ -36,11 +34,16 @@ import logisticsfideexpress.dao.interfaz.IServicioDAO;
 import logisticsfideexpress.dao.interfaz.ITransportistaDAO;
 import logisticsfideexpress.dao.interfaz.IUsuarioDAO;
 import logisticsfideexpress.dao.interfaz.IVehiculoDAO;
+import logisticsfideexpress.dao.interfaz.IMantenimientoDAO;
+import logisticsfideexpress.dao.MantenimientoDAO;
+import logisticsfideexpress.servicio.MantenimientoService;
+import logisticsfideexpress.integracion.ConsultaDocumentoService;
+import logisticsfideexpress.integracion.ApiDocumentoClient;
 
 /**
  * Fachada principal: crea todos los repositorios (cargan sus archivos de data/)
- * y todos los gestores. Main y las ventanas solo hablan con esta clase.
- * El orden de creacion importa: cada repositorio necesita los que referencia.
+ * y todos los gestores. Main y las ventanas solo hablan con esta clase. El
+ * orden de creacion importa: cada repositorio necesita los que referencia.
  */
 public class ServiceFactory {
 
@@ -56,6 +59,10 @@ public class ServiceFactory {
     private final LiquidacionService liquidaciones;
     private final FacturacionService facturacion;
     private final ReporteService reportes;
+    private final ProveedorService proveedores;                       // junto a los otros campos
+    private final MantenimientoService mantenimientos;   // junto a los otros campos
+    private final ConsultaDocumentoService consultaDocumento;   // junto a los otros campos
+    private final PanelTransportistaService panelTransportista;
 
     public ServiceFactory() {
         // --- semana 10: usuarios, flota y conductores
@@ -70,17 +77,20 @@ public class ServiceFactory {
         IProductoDAO productoRepo = new ProductoDAO(proveedorRepo);
         IServicioDAO servicioRepo = new ServicioDAO(clienteRepo, vehiculoRepo, conductorRepo);
         ISeguimientoDAO seguimientoRepo = new SeguimientoDAO(servicioRepo);
-
+  // súbela si estaba más abajo
         // --- semana 13: costos, liquidaciones, facturas y pagos
-        ICostoDAO costoRepo = new CostoDAO(servicioRepo);
+      ICostoDAO costoRepo = new CostoDAO(servicioRepo, usuarioRepo);
         ILiquidacionDAO liquidacionRepo = new LiquidacionDAO(servicioRepo);
         IFacturaDAO facturaRepo = new FacturaDAO();
         IPagoDAO pagoRepo = new PagoDAO(facturaRepo);
+        IMantenimientoDAO mantenimientoRepo = new MantenimientoDAO(vehiculoRepo);
 
+        this.consultaDocumento = new ApiDocumentoClient();
+        this.mantenimientos = new MantenimientoService(mantenimientoRepo, vehiculoRepo);
         this.clientes = new ClienteService(clienteRepo, usuarioRepo);
         this.usuarios = new UsuarioService(usuarioRepo, clientes);
         this.transportistas = new TransportistaService(transportistaRepo, usuarioRepo);
-        this.vehiculos = new VehiculoService(vehiculoRepo, transportistaRepo);
+        this.vehiculos = new VehiculoService(vehiculoRepo, transportistaRepo, mantenimientoRepo);
         this.conductores = new ConductorService(conductorRepo, vehiculoRepo);
         this.almacen = new AlmacenService(productoRepo, proveedorRepo);
         this.servicios = new ServicioService(servicioRepo, clienteRepo, vehiculoRepo, conductorRepo, seguimientoRepo);
@@ -91,20 +101,73 @@ public class ServiceFactory {
                 proveedorRepo, transportistaRepo);
         this.reportes = new ReporteService(servicioRepo, vehiculoRepo, productoRepo, costoRepo,
                 liquidacionRepo, facturaRepo);
-
+        this.proveedores = new ProveedorService(proveedorRepo);          // en el constructor, antes de usuarios.asegurar...
+        this.panelTransportista = new PanelTransportistaService(transportistaRepo, vehiculoRepo,
+        servicioRepo, liquidacionRepo, facturaRepo, pagoRepo);
         usuarios.asegurarAdministradorInicial();
     }
 
-    public UsuarioService getUsuarios() { return usuarios; }
-    public ClienteService getClientes() { return clientes; }
-    public TransportistaService getTransportistas() { return transportistas; }
-    public VehiculoService getVehiculos() { return vehiculos; }
-    public ConductorService getConductores() { return conductores; }
-    public AlmacenService getAlmacen() { return almacen; }
-    public ServicioService getServicios() { return servicios; }
-    public SeguimientoService getSeguimiento() { return seguimiento; }
-    public CostoService getCostos() { return costos; }
-    public LiquidacionService getLiquidaciones() { return liquidaciones; }
-    public FacturacionService getFacturacion() { return facturacion; }
-    public ReporteService getReportes() { return reportes; }
+    public UsuarioService getUsuarios() {
+        return usuarios;
+    }
+
+    public ClienteService getClientes() {
+        return clientes;
+    }
+
+    public TransportistaService getTransportistas() {
+        return transportistas;
+    }
+
+    public VehiculoService getVehiculos() {
+        return vehiculos;
+    }
+
+    public ConductorService getConductores() {
+        return conductores;
+    }
+
+    public AlmacenService getAlmacen() {
+        return almacen;
+    }
+
+    public ServicioService getServicios() {
+        return servicios;
+    }
+
+    public SeguimientoService getSeguimiento() {
+        return seguimiento;
+    }
+
+    public CostoService getCostos() {
+        return costos;
+    }
+
+    public LiquidacionService getLiquidaciones() {
+        return liquidaciones;
+    }
+
+    public FacturacionService getFacturacion() {
+        return facturacion;
+    }
+
+    public ReporteService getReportes() {
+        return reportes;
+    }
+
+    public ProveedorService getProveedores() {
+        return proveedores;
+    } // junto a los otros getters
+
+    public MantenimientoService getMantenimientos() {
+        return mantenimientos;
+    }
+
+    public ConsultaDocumentoService getConsultaDocumento() {
+        return consultaDocumento;
+    }
+
+    public PanelTransportistaService getPanelTransportista() {
+        return panelTransportista;
+    } // con los getters
 }

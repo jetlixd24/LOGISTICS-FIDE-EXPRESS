@@ -17,7 +17,7 @@ import logisticsfideexpress.vista.componentes.Estilo;
 import logisticsfideexpress.vista.componentes.Formulario;
 import logisticsfideexpress.vista.componentes.FrmCrudBase;
 import logisticsfideexpress.vista.componentes.Tema;
-
+import logisticsfideexpress.vista.componentes.CampoDocumento;
 /** RF14, RF15: registrar conductores y asociarles su vehiculo habitual. */
 public class FrmConductores extends FrmCrudBase {
 
@@ -28,7 +28,7 @@ public class FrmConductores extends FrmCrudBase {
             "Estado", "Vehiculo habitual");
     private final JTable tabla = new JTable(modelo);
     private final JTextField txtBuscar = Estilo.campo();
-    private final JTextField txtDni = Estilo.campo();
+        private CampoDocumento txtDni;
     private final JTextField txtNombre = Estilo.campo();
     private final JTextField txtLicencia = Estilo.campo();
     private final JTextField txtCategoria = Estilo.campo();
@@ -41,6 +41,11 @@ public class FrmConductores extends FrmCrudBase {
     public FrmConductores(ServiceFactory gestor) {
         super("Gestion de conductores", 1240, 720);
         this.gestor = gestor;
+                txtDni = new CampoDocumento(gestor.getConsultaDocumento(), d -> {
+            if (!d.esRuc()) {
+                txtNombre.setText(d.getNombre());
+            }
+        });
         cmbVehiculo.setFont(Tema.NORMAL);
 
         Formulario f = new Formulario();
@@ -137,11 +142,10 @@ public class FrmConductores extends FrmCrudBase {
     private void limpiar() {
         idSeleccionado = 0;
         tabla.clearSelection();
-        for (JTextField t : new JTextField[]{txtDni, txtNombre, txtLicencia, txtCategoria}) {
+        for (JTextField t : new JTextField[]{txtNombre, txtLicencia, txtCategoria}) {
             t.setText("");
         }
-        cargarVehiculos();
-        modoEdicion(false);
+        txtDni.setText("");
     }
 
     /** Un conductor registrado solo permite cambiar su vehiculo habitual. */

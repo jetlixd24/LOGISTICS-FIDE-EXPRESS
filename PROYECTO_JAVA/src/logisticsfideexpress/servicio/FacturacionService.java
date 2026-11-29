@@ -31,7 +31,7 @@ import logisticsfideexpress.dao.interfaz.IClienteDAO;
 import logisticsfideexpress.dao.interfaz.IServicioDAO;
 import logisticsfideexpress.util.Sesion;
 import logisticsfideexpress.util.Validador;
-
+import logisticsfideexpress.util.Constantes;
 /**
  * RF34-RF37: facturas de venta (al cliente), facturas de compra (proveedor o
  * transportista) y pagos. El cliente solo consulta sus propias facturas y pagos
@@ -76,7 +76,7 @@ public class FacturacionService {
         if (s.getTarifa() <= 0) {
             throw new OperacionNoPermitidaException("El servicio no tiene una tarifa valida.");
         }
-        String numero = String.format("F001-%06d", s.getId());
+        String numero = String.format(Constantes.FORMATO_NUMERO_FACTURA, s.getId());
         if (facturas.buscarPorNumero(numero) != null) {
             throw new RegistroDuplicadoException("El servicio ya fue facturado (" + numero + ").");
         }

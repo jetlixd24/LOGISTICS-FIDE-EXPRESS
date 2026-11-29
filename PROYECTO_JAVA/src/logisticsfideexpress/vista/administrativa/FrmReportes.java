@@ -28,7 +28,7 @@ import logisticsfideexpress.vista.componentes.Tema;
 import java.util.List;
 import logisticsfideexpress.modelo.ResumenPeriodo;
 import logisticsfideexpress.vista.componentes.PanelGraficoBarras;
-
+import logisticsfideexpress.vista.componentes.Animador;
 /**
  * RF38 a RF40: reportes de servicios, flota, almacen, gastos, utilidad y
  * cuentas por cobrar y pagar.
@@ -153,10 +153,10 @@ public class FrmReportes extends FrmBase {
             lblPeriodo.setText(conPeriodo ? "Periodo aplicado a: servicios por estado y utilidad ("
                     + d + " a " + h + ")." : "Mostrando todos los datos (sin periodo).");
 
-            lblGastos.setText(Formato.moneda(gestor.getReportes().totalGastosAprobados()));
-            lblUtilidad.setText(Formato.moneda(utilidad));
-            lblCobrar.setText(Formato.moneda(gestor.getReportes().cuentasPorCobrar()));
-            lblPagar.setText(Formato.moneda(gestor.getReportes().cuentasPorPagar()));
+            Animador.contarMoneda(lblGastos, gestor.getReportes().totalGastosAprobados());
+            Animador.contarMoneda(lblUtilidad, utilidad);
+            Animador.contarMoneda(lblCobrar, gestor.getReportes().cuentasPorCobrar());
+            Animador.contarMoneda(lblPagar, gestor.getReportes().cuentasPorPagar());
 
             mServicios.setRowCount(0);
             for (Map.Entry<EstadoServicio, Integer> e : servicios.entrySet()) {
@@ -178,8 +178,7 @@ public class FrmReportes extends FrmBase {
             }
             txtResumen.setText(gestor.getReportes().resumenGeneral());
             txtResumen.setCaretPosition(0);
-            
-            
+
             List<ResumenPeriodo> serie = conPeriodo
                     ? gestor.getReportes().ingresosEgresos(d, h) : gestor.getReportes().ingresosEgresos();
             String[] etiquetas = new String[serie.size()];
@@ -194,8 +193,7 @@ public class FrmReportes extends FrmBase {
             panelGrafico.add(new PanelGraficoBarras(etiquetas, ingresos, egresos), BorderLayout.CENTER);
             panelGrafico.revalidate();
             panelGrafico.repaint();
-            
-            
+
         } catch (Exception ex) {
             error(ex);
         }

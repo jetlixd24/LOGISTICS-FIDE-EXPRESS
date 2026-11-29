@@ -15,7 +15,7 @@ import logisticsfideexpress.vista.componentes.Estilo;
 import logisticsfideexpress.vista.componentes.FrmBase;
 import logisticsfideexpress.vista.componentes.Formulario;
 import logisticsfideexpress.vista.componentes.PanelTarjeta;
-
+import logisticsfideexpress.vista.componentes.CampoDocumento;
 /** RF02 (CU21): el cliente crea su propia cuenta. */
 public class FrmRegistroCliente extends FrmBase {
 
@@ -24,7 +24,7 @@ public class FrmRegistroCliente extends FrmBase {
     private final JTextField txtCorreo = Estilo.campo();
     private final JPasswordField txtClave = Estilo.clave();
     private final JPasswordField txtClave2 = Estilo.clave();
-    private final JTextField txtDocumento = Estilo.campo();
+        private CampoDocumento txtDocumento;
     private final JTextField txtRazon = Estilo.campo();
     private final JTextField txtTelefono = Estilo.campo();
     private final JTextField txtDireccion = Estilo.campo();
@@ -34,7 +34,15 @@ public class FrmRegistroCliente extends FrmBase {
     public FrmRegistroCliente(ServiceFactory gestor) {
         super("Registro de cliente", 520, 740);
         this.gestor = gestor;
-
+        txtDocumento = new CampoDocumento(gestor.getConsultaDocumento(), d -> {
+            txtRazon.setText(d.getNombre());
+            if (!d.getDireccion().isEmpty()) {
+                txtDireccion.setText(d.getDireccion());
+            }
+            if (!d.esRuc() && txtNombre.getText().trim().isEmpty()) {
+                txtNombre.setText(d.getNombre());
+            }
+        });
         Formulario f = new Formulario();
         f.agregar("Nombre del contacto", txtNombre);
         f.agregar("Correo", txtCorreo);

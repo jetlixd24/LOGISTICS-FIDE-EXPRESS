@@ -33,7 +33,7 @@ import logisticsfideexpress.vista.componentes.BotonRedondeado;
 import logisticsfideexpress.vista.componentes.Estilo;
 import logisticsfideexpress.vista.componentes.Formulario;
 import logisticsfideexpress.vista.componentes.Tema;
-
+import logisticsfideexpress.vista.transportista.FrmMenuTransportista;
 /** RF01, RF03: inicio de sesion; abre el menu segun el rol. */
 public class FrmLogin extends JFrame {
 
@@ -189,11 +189,13 @@ public class FrmLogin extends JFrame {
         try {
             gestor.getUsuarios().login(txtCorreo.getText(), new String(txtClave.getPassword()));
             dispose();
-            if (Sesion.esAdministrador()) {
-                new FrmMenuAdministrador(gestor).setVisible(true);
-            } else {
-                new FrmMenuCliente(gestor).setVisible(true);
-            }
+if (Sesion.esAdministrador()) {
+    new FrmMenuAdministrador(gestor).setVisible(true);
+} else if (Sesion.esTransportista()) {
+    new FrmMenuTransportista(gestor).setVisible(true);
+} else {
+    new FrmMenuCliente(gestor).setVisible(true);
+}
         } catch (ValidacionException | OperacionNoPermitidaException ex) {
             lblMensaje.setText(ex.getMessage());
             txtClave.setText("");

@@ -8,12 +8,15 @@ package logisticsfideexpress.modelo;
  *
  * @author JETLI
  */
+import logisticsfideexpress.modelo.enums.EstadoProveedor;
+
 public class Proveedor {
 
     private int id;
     private String ruc;
     private String razonSocial;
     private String telefono;
+    private EstadoProveedor estado = EstadoProveedor.ACTIVO;
 
     public Proveedor(int id, String ruc, String razonSocial, String telefono) {
         this.id = id;
@@ -61,5 +64,13 @@ public class Proveedor {
     @Override
     public String toString() {
         return razonSocial + " (" + ruc + ")";
+    }
+
+    public EstadoProveedor getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoProveedor estado) {
+        this.estado = estado;
     }
 }

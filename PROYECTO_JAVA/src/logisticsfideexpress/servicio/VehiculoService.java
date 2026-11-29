@@ -24,20 +24,22 @@ import logisticsfideexpress.modelo.enums.EstadoVehiculo;
 import logisticsfideexpress.util.Sesion;
 import logisticsfideexpress.util.Validador;
 import logisticsfideexpress.util.ValidadorDocumento;
-
+import logisticsfideexpress.dao.interfaz.IMantenimientoDAO;
 /**
  * RF10-RF13.
  */
 public class VehiculoService {
 
-    private final IVehiculoDAO repo;
+      private final IVehiculoDAO repo;
     private final ITransportistaDAO transportistas;
+    private final IMantenimientoDAO mantenimientos;
 
-    public VehiculoService(IVehiculoDAO repo, ITransportistaDAO transportistas) {
+  public VehiculoService(IVehiculoDAO repo, ITransportistaDAO transportistas,
+            IMantenimientoDAO mantenimientos) {
         this.repo = repo;
         this.transportistas = transportistas;
+        this.mantenimientos = mantenimientos;
     }
-
     /**
      * RF10: vehiculo propio. kilometraje y fechaCompra (AAAA-MM-DD) pueden ir
      * vacios.
@@ -68,6 +70,10 @@ public class VehiculoService {
         Transportista t = transportistas.buscarPorId(idTransportista);
         if (t == null) {
             throw new RegistroNoEncontradoException("El transportista seleccionado no existe.");
+        }
+                if (!t.estaActivo()) {
+            throw new OperacionNoPermitidaException(
+                    "El transportista esta inactivo; activelo antes de afiliarle vehiculos.");
         }
        ValidadorDocumento.placa(placa, "Placa");
         Validador.noVacio(marca, "Marca");
@@ -125,5 +131,16 @@ public class VehiculoService {
         v.setCapacidadKg(capacidad);
         v.setEstado(nuevoEstado);
         repo.actualizar(v);
+        
+                boolean enCurso = mantenimientos.buscarEnCurso(id) != null;
+        if (enCurso && nuevoEstado != EstadoVehiculo.MANTENIMIENTO) {
+            throw new OperacionNoPermitidaException(
+                    "El vehiculo tiene un mantenimiento en curso. Finalicelo desde Mantenimientos.");
+        }
+        if (!enCurso && nuevoEstado == EstadoVehiculo.MANTENIMIENTO
+                && v.getEstado() != EstadoVehiculo.MANTENIMIENTO) {
+            throw new OperacionNoPermitidaException(
+                    "Para poner un vehiculo en mantenimiento use la ventana Mantenimientos.");
+        }
     }
 }
