@@ -127,7 +127,7 @@ public class FrmLogin extends JFrame {
         p.add(chk);
 
         lblMensaje.setFont(Tema.PEQUENA);
-        lblMensaje.setForeground(Tema.ROJO);
+        lblMensaje.setForeground(Tema.VERDE);
         lblMensaje.setAlignmentX(LEFT_ALIGNMENT);
         lblMensaje.setBorder(BorderFactory.createEmptyBorder(6, 0, 6, 0));
         p.add(lblMensaje);
