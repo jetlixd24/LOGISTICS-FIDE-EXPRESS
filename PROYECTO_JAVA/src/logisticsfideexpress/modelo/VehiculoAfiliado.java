@@ -45,4 +45,8 @@ public class VehiculoAfiliado extends Vehiculo {
     public void setTransportista(Transportista transportista) {
         this.transportista = transportista;
     }
+    
+    
+    
+    
 }

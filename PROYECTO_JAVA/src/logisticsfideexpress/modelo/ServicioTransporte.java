@@ -137,7 +137,18 @@ public class ServicioTransporte {
     public void agregarAsignacion(AsignacionViaje a) {
         asignaciones.add(a);
     }
-
+    
+    /** True si alguna asignacion de este servicio usa un vehiculo afiliado al transportista indicado. */
+public boolean esTransportadoPor(int idTransportista) {
+    for (AsignacionViaje a : asignaciones) {
+        if (a.getVehiculo() instanceof VehiculoAfiliado va
+                && va.getTransportista().getId() == idTransportista) {
+            return true;
+        }
+    }
+    return false;
+}
+    
     public List<SeguimientoCarga> getSeguimientos() {
         return Collections.unmodifiableList(seguimientos);
     }
@@ -150,4 +161,7 @@ public class ServicioTransporte {
     public String toString() {
         return "Servicio #" + id + " " + origen + " -> " + destino;
     }
+    
+    
+    
 }

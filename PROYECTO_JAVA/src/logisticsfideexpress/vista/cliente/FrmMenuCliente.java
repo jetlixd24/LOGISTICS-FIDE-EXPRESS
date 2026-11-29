@@ -18,7 +18,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-import logisticsfideexpress.controlador.GestorLogistico;
+import logisticsfideexpress.servicio.ServiceFactory;
 import logisticsfideexpress.excepciones.OperacionNoPermitidaException;
 import logisticsfideexpress.excepciones.ValidacionException;
 import logisticsfideexpress.modelo.Cliente;
@@ -32,7 +32,7 @@ import logisticsfideexpress.vista.componentes.MenuLateral;
 import logisticsfideexpress.vista.componentes.Navegador;
 import logisticsfideexpress.vista.componentes.PanelTarjeta;
 import logisticsfideexpress.vista.componentes.Tema;
-
+import logisticsfideexpress.vista.componentes.Animador;
 /** RF03, RF04, RF06, RF07: menu del cliente y edicion de sus propios datos. */
 public class FrmMenuCliente extends JFrame {
 
@@ -44,7 +44,7 @@ public class FrmMenuCliente extends JFrame {
         int obtener() throws Exception;
     }
 
-    private final GestorLogistico gestor;
+    private final ServiceFactory gestor;
     private final CardLayout cartas = new CardLayout();
     private final JPanel zona = new JPanel(cartas);
 
@@ -61,7 +61,7 @@ public class FrmMenuCliente extends JFrame {
     private final JPasswordField txtClave = Estilo.clave();
     private final BotonRedondeado btnGuardar = Estilo.botonPrimario("Guardar cambios");
 
-    public FrmMenuCliente(GestorLogistico gestor) {
+    public FrmMenuCliente(ServiceFactory gestor) {
         if (!Sesion.esCliente()) {
             throw new IllegalStateException("Acceso solo para clientes.");
         }
@@ -301,7 +301,7 @@ public class FrmMenuCliente extends JFrame {
 
     private void poner(JLabel etiqueta, Conteo conteo) {
         try {
-            etiqueta.setText(String.valueOf(conteo.obtener()));
+            Animador.contarEntero(etiqueta, conteo.obtener());
         } catch (Exception ex) {
             etiqueta.setText("-");
         }

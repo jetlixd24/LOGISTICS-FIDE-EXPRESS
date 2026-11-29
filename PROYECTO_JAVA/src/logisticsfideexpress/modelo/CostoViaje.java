@@ -19,6 +19,7 @@ public class CostoViaje {
     private double monto;
     private LocalDate fecha;
     private EstadoGasto estado = EstadoGasto.PENDIENTE;
+    private Usuario reportadoPor;
 
     public CostoViaje(int id, ServicioTransporte servicio, String tipo, double monto, LocalDate fecha) {
         this.id = id;
@@ -62,5 +63,13 @@ public class CostoViaje {
 
     public void setEstado(EstadoGasto estado) {
         this.estado = estado;
+    }
+
+    public Usuario getReportadoPor() {
+        return reportadoPor;
+    }
+
+    public void setReportadoPor(Usuario reportadoPor) {
+        this.reportadoPor = reportadoPor;
     }
 }
