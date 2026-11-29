@@ -22,5 +22,5 @@ public interface IVehiculoDAO extends GenericDAO<Vehiculo> {
     List<Vehiculo> buscar(EstadoVehiculo estado);
 
     Vehiculo buscarPorPlaca(String placa);
-    
+    List<Vehiculo> buscarPorTransportista(int idTransportista);
 }

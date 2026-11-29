@@ -26,7 +26,7 @@ import logisticsfideexpress.vista.componentes.Formulario;
 import logisticsfideexpress.vista.componentes.FrmCrudBase;
 import logisticsfideexpress.vista.componentes.Opcion;
 import logisticsfideexpress.vista.componentes.Tema;
-
+import logisticsfideexpress.util.Constantes;
 /** RF34 a RF36: emitir facturas de venta de servicios entregados y registrar facturas de compra. */
 @SuppressWarnings("unchecked")
 public class FrmFacturas extends FrmCrudBase {
@@ -105,7 +105,7 @@ public class FrmFacturas extends FrmCrudBase {
             }
             cmbVenta.removeAllItems();
             for (ServicioTransporte s : gestor.getServicios().listar(EstadoServicio.ENTREGADO)) {
-                if (!numeros.contains(String.format("F001-%06d", s.getId()))) {
+                if (!numeros.contains(String.format(Constantes.FORMATO_NUMERO_FACTURA, s.getId()))) {
                     cmbVenta.addItem(new Opcion<>(s, "N. " + s.getId() + " - " + s.getCliente().getRazonSocial()
                             + " (" + Formato.moneda(s.getTarifa()) + ")"));
                 }

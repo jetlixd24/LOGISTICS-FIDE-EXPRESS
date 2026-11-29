@@ -18,5 +18,8 @@ public interface IClienteDAO extends GenericDAO<Cliente> {
     List<Cliente> buscar(String texto);
 
     Cliente buscarPorDocumento(String documento);
-    
+
+    // true = borrado real; false = tiene registros asociados (no se borro nada)
+    boolean eliminar(int id);
+
 }

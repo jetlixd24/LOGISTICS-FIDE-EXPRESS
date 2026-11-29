@@ -18,5 +18,5 @@ public interface ITransportistaDAO extends GenericDAO<Transportista> {
     List<Transportista> buscar(String texto);
 
     Transportista buscarPorRuc(String ruc);
-    
+        boolean eliminar(int id);
 }

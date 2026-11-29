@@ -55,4 +55,14 @@ public class Sesion {
             throw new OperacionNoPermitidaException("Esta operacion es solo para clientes.");
         }
     }
+    
+    public static boolean esTransportista() {
+    return usuarioActual != null && usuarioActual.getTipo() == TipoUsuario.TRANSPORTISTA;
+}
+
+public static void exigirTransportista() throws OperacionNoPermitidaException {
+    if (!esTransportista()) {
+        throw new OperacionNoPermitidaException("Esta operacion es solo para transportistas.");
+    }
+}
 }

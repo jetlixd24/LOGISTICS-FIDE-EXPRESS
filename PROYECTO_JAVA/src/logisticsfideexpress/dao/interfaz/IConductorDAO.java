@@ -21,5 +21,6 @@ public interface IConductorDAO extends GenericDAO<Conductor> {
 
     /** Conductor que ya tiene asociado ese vehículo como habitual (o null). */
     Conductor buscarPorVehiculoHabitual(Vehiculo v);
+        Conductor buscarPorDni(String dni);
     
 }

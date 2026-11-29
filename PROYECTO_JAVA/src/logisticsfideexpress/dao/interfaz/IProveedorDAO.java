@@ -18,5 +18,5 @@ public interface IProveedorDAO extends GenericDAO<Proveedor> {
     List<Proveedor> buscar(String texto);
 
     Proveedor buscarPorRuc(String ruc);
-    
+    boolean eliminar(int id);
 }

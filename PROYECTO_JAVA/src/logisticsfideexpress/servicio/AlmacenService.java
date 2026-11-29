@@ -55,7 +55,13 @@ public class AlmacenService {
 
     public List<Proveedor> listarProveedores() throws OperacionNoPermitidaException {
         Sesion.exigirAdministrador();
-        return proveedores.listar();
+        List<Proveedor> activos = new java.util.ArrayList<>();
+        for (Proveedor p : proveedores.listar()) {
+            if (p.getEstado() == logisticsfideexpress.modelo.enums.EstadoProveedor.ACTIVO) {
+                activos.add(p);
+            }
+        }
+        return activos;
     }
 
     // Sobrecarga: filtro por texto (razon social o RUC)

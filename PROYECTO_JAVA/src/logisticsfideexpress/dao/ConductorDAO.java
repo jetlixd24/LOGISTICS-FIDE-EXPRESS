@@ -220,4 +220,21 @@ public class ConductorDAO implements IConductorDAO{
         }
         return lista;
     }
+    
+        @Override
+    public Conductor buscarPorDni(String dni) {
+        if (dni == null) {
+            return null;
+        }
+        try (Connection cn = ConexionBD.obtener();
+                PreparedStatement ps = cn.prepareStatement(SELECT_BASE + "WHERE dni = ?")) {
+            ps.setString(1, dni.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? mapear(rs) : null;
+            }
+        } catch (SQLException e) {
+            throw new AccesoDatosException("No se pudo consultar el conductor.", e);
+        }
+    }
+    
 }

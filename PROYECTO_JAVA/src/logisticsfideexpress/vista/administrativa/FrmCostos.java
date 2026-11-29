@@ -23,7 +23,10 @@ import logisticsfideexpress.vista.componentes.FrmCrudBase;
 import logisticsfideexpress.vista.componentes.Opcion;
 import logisticsfideexpress.vista.componentes.Tema;
 
-/** RF29 a RF32: registrar gastos de viaje, aprobarlos o rechazarlos y ver el total aprobado por servicio. */
+/**
+ * RF29 a RF32: registrar gastos de viaje, aprobarlos o rechazarlos y ver el
+ * total aprobado por servicio.
+ */
 @SuppressWarnings("unchecked")
 public class FrmCostos extends FrmCrudBase {
 
@@ -33,6 +36,7 @@ public class FrmCostos extends FrmCrudBase {
     private final DefaultTableModel modelo = modelo("ID", "Servicio N.", "Ruta", "Tipo de gasto", "Monto",
             "Fecha", "Estado");
     private final JTable tabla = new JTable(modelo);
+    
     private final JComboBox<Opcion<ServicioTransporte>> cmbServicio = new JComboBox<>();
     private final JComboBox<String> cmbTipo = new JComboBox<>(new String[]{"combustible", "peaje",
         "viaticos", "mantenimiento", "estiba", "otros"});
@@ -44,6 +48,7 @@ public class FrmCostos extends FrmCrudBase {
     private final BotonRedondeado btnAprobar = Estilo.botonSecundario("Aprobar gasto seleccionado");
     private final BotonRedondeado btnRechazar = Estilo.botonPeligro("Rechazar gasto seleccionado");
     private boolean cargando = false;
+
 
     public FrmCostos(ServiceFactory gestor) {
         super("Costos de viaje", 1320, 760);
@@ -129,7 +134,8 @@ public class FrmCostos extends FrmCrudBase {
             for (CostoViaje c : lista) {
                 ServicioTransporte s = c.getServicio();
                 modelo.addRow(new Object[]{c.getId(), s.getId(), s.getOrigen() + " -> " + s.getDestino(),
-                    c.getTipo(), Formato.moneda(c.getMonto()), c.getFecha().format(Formato.FECHA), c.getEstado()});
+                    c.getTipo(), Formato.moneda(c.getMonto()), c.getFecha().format(Formato.FECHA), c.getEstado(), c.getReportadoPor()
+                    == null ? "-" : c.getReportadoPor().getNombre()});
             }
             botonesResolver(false);
         } catch (Exception ex) {
@@ -204,4 +210,5 @@ public class FrmCostos extends FrmCrudBase {
             error(ex);
         }
     }
+
 }

@@ -14,6 +14,8 @@ import logisticsfideexpress.vista.componentes.BotonRedondeado;
 import logisticsfideexpress.vista.componentes.Estilo;
 import logisticsfideexpress.vista.componentes.Formulario;
 import logisticsfideexpress.vista.componentes.FrmCrudBase;
+import logisticsfideexpress.vista.componentes.CampoDocumento;
+import logisticsfideexpress.vista.componentes.Animador;
 
 /** RF05, RF06, RF07: registrar, modificar y dar de baja clientes. */
 public class FrmClientes extends FrmCrudBase {
@@ -26,20 +28,28 @@ public class FrmClientes extends FrmCrudBase {
     private final JTextField txtNombre = Estilo.campo();
     private final JTextField txtCorreo = Estilo.campo();
     private final JPasswordField txtClave = Estilo.clave();
-    private final JTextField txtDocumento = Estilo.campo();
+    private CampoDocumento txtDocumento;
     private final JTextField txtRazon = Estilo.campo();
     private final JTextField txtTelefono = Estilo.campo();
     private final JTextField txtDireccion = Estilo.campo();
     private final BotonRedondeado btnRegistrar = Estilo.botonPrimario("Registrar cliente");
     private final BotonRedondeado btnModificar = Estilo.botonSecundario("Guardar cambios");
-    private final BotonRedondeado btnBaja = Estilo.botonPeligro("Dar de baja");
+    private final BotonRedondeado btnBaja = Estilo.botonPeligro("Eliminar");
     private final BotonRedondeado btnNuevo = Estilo.botonSecundario("Nuevo / limpiar");
     private int idSeleccionado = 0;
 
     public FrmClientes(ServiceFactory gestor) {
         super("Gestion de clientes", 1240, 760);
         this.gestor = gestor;
-
+        txtDocumento = new CampoDocumento(gestor.getConsultaDocumento(), d -> {
+            txtRazon.setText(d.getNombre());
+            if (!d.getDireccion().isEmpty()) {
+                txtDireccion.setText(d.getDireccion());
+            }
+            if (!d.esRuc() && txtNombre.getText().trim().isEmpty()) {
+                txtNombre.setText(d.getNombre()); // con DNI, el contacto es la misma persona
+            }
+        });
         Formulario f = new Formulario();
         f.agregar("Nombre del contacto", txtNombre);
         f.agregar("Correo", txtCorreo);
@@ -65,7 +75,7 @@ public class FrmClientes extends FrmCrudBase {
 
         btnRegistrar.addActionListener(e -> registrar());
         btnModificar.addActionListener(e -> modificar());
-        btnBaja.addActionListener(e -> darDeBaja());
+        btnBaja.addActionListener(e -> eliminar());
         btnNuevo.addActionListener(e -> limpiar());
         Estilo.alEscribir(txtBuscar, this::refrescar);
         tabla.getSelectionModel().addListSelectionListener(e -> {
@@ -111,11 +121,11 @@ public class FrmClientes extends FrmCrudBase {
     private void limpiar() {
         idSeleccionado = 0;
         tabla.clearSelection();
-        for (JTextField t : new JTextField[]{txtNombre, txtCorreo, txtClave, txtDocumento, txtRazon,
+        for (JTextField t : new JTextField[]{txtNombre, txtCorreo, txtClave, txtRazon,
             txtTelefono, txtDireccion}) {
             t.setText("");
         }
-        modoEdicion(false);
+        txtDocumento.setText("");
     }
 
     /** En edicion no se cambian el correo ni la clave; en registro no se puede modificar ni dar de baja. */
@@ -152,17 +162,21 @@ public class FrmClientes extends FrmCrudBase {
         }
     }
 
-    private void darDeBaja() {
-        if (!confirmar("Dar de baja al cliente " + txtNombre.getText() + "?")) {
-            return;
-        }
-        try {
-            gestor.getClientes().darDeBaja(idSeleccionado);
-            info("Cliente dado de baja.");
-            limpiar();
-            refrescar();
-        } catch (Exception ex) {
-            error(ex);
-        }
+  private void eliminar() {
+    if (!confirmar("Eliminar al cliente " + txtNombre.getText() + "?")) {
+        return;
     }
+    try {
+        boolean borrado = gestor.getClientes().eliminar(idSeleccionado);
+        if (borrado) {
+            info("Cliente eliminado.");
+        } else {
+            info("No se puede eliminar: tiene registros asociados. Se inactivo.");
+        }
+        limpiar();
+        refrescar();
+    } catch (Exception ex) {
+        error(ex);
+    }
+}
 }

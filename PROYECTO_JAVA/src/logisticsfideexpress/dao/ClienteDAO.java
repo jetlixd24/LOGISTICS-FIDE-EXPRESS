@@ -61,9 +61,7 @@ public class ClienteDAO implements IClienteDAO {
     @Override
     public List<Cliente> listar() {
         List<Cliente> lista = new ArrayList<>();
-        try (Connection cn = ConexionBD.obtener();
-                PreparedStatement ps = cn.prepareStatement(SELECT_BASE + "ORDER BY c.razon_social");
-                ResultSet rs = ps.executeQuery()) {
+        try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement(SELECT_BASE + "ORDER BY c.razon_social"); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 lista.add(mapear(rs));
             }
@@ -84,6 +82,29 @@ public class ClienteDAO implements IClienteDAO {
     }
 
     @Override
+    public boolean eliminar(int id) {
+        try (Connection cn = ConexionBD.obtener()) {
+            cn.setAutoCommit(false);
+            try (PreparedStatement psC = cn.prepareStatement("DELETE FROM cliente WHERE id_usuario = ?"); PreparedStatement psU = cn.prepareStatement("DELETE FROM usuario WHERE id_usuario = ?")) {
+                psC.setInt(1, id);
+                psC.executeUpdate();
+                psU.setInt(1, id);
+                psU.executeUpdate();
+                cn.commit();
+                return true;
+            } catch (SQLException e) {
+                cn.rollback();
+                if (e.getErrorCode() == 1451) { // clave foranea: tiene servicios o facturas
+                    return false;
+                }
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new AccesoDatosException("No se pudo eliminar el cliente.", e);
+        }
+    }
+
+    @Override
     public int siguienteId() {
         return usuarios.siguienteId();
     }
@@ -93,8 +114,7 @@ public class ClienteDAO implements IClienteDAO {
         if (documento == null) {
             return null;
         }
-        try (Connection cn = ConexionBD.obtener();
-                PreparedStatement ps = cn.prepareStatement(SELECT_BASE + "WHERE c.documento = ?")) {
+        try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement(SELECT_BASE + "WHERE c.documento = ?")) {
             ps.setString(1, documento.trim());
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? mapear(rs) : null;
@@ -109,10 +129,9 @@ public class ClienteDAO implements IClienteDAO {
     public List<Cliente> buscar(String texto) {
         String t = "%" + (texto == null ? "" : texto.trim()) + "%";
         List<Cliente> lista = new ArrayList<>();
-        try (Connection cn = ConexionBD.obtener();
-                PreparedStatement ps = cn.prepareStatement(SELECT_BASE
-                        + "WHERE u.nombre LIKE ? OR c.razon_social LIKE ? OR c.documento LIKE ? "
-                        + "ORDER BY c.razon_social")) {
+        try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement(SELECT_BASE
+                + "WHERE u.nombre LIKE ? OR c.razon_social LIKE ? OR c.documento LIKE ? "
+                + "ORDER BY c.razon_social")) {
             ps.setString(1, t);
             ps.setString(2, t);
             ps.setString(3, t);

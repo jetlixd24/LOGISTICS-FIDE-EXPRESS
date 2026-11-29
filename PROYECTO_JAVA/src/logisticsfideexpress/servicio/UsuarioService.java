@@ -65,9 +65,7 @@ public class UsuarioService {
         if (!u.estaActivo()) {
             throw new OperacionNoPermitidaException("El usuario esta inactivo.");
         }
-        if (u.getTipo() == TipoUsuario.TRANSPORTISTA) {
-            throw new OperacionNoPermitidaException("El transportista no tiene acceso en esta version.");
-        }
+
         Sesion.iniciar(u);
         return u;
     }

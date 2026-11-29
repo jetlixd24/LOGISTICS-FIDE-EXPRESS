@@ -19,26 +19,28 @@ import java.util.ArrayList;
 import java.util.List;
 import logisticsfideexpress.excepciones.AccesoDatosException;
 import logisticsfideexpress.modelo.Proveedor;
+import logisticsfideexpress.modelo.enums.EstadoProveedor;
 
 /**
- * Acceso a MySQL para la tabla proveedor. Los proveedores no se dan de baja:
- * si ya tienen productos o facturas, se perdería el historial.
+ * Acceso a MySQL para la tabla proveedor. Los proveedores no se dan de baja: si
+ * ya tienen productos o facturas, se perdería el historial.
  */
 public class ProveedorDAO implements IProveedorDAO {
 
     private static final String SELECT_BASE
-            = "SELECT id_proveedor, ruc, razon_social, telefono FROM proveedor ";
+            = "SELECT id_proveedor, ruc, razon_social, telefono, estado FROM proveedor ";
 
     private Proveedor mapear(ResultSet rs) throws SQLException {
-        return new Proveedor(rs.getInt("id_proveedor"), rs.getString("ruc"),
+        Proveedor p = new Proveedor(rs.getInt("id_proveedor"), rs.getString("ruc"),
                 rs.getString("razon_social"), rs.getString("telefono"));
+        p.setEstado(EstadoProveedor.valueOf(rs.getString("estado")));
+        return p;
     }
 
     @Override
     public void guardar(Proveedor p) {
         String sql = "INSERT INTO proveedor (ruc, razon_social, telefono) VALUES (?, ?, ?)";
-        try (Connection cn = ConexionBD.obtener();
-                PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, p.getRuc());
             ps.setString(2, p.getRazonSocial());
             ps.setString(3, p.getTelefono());
@@ -57,8 +59,7 @@ public class ProveedorDAO implements IProveedorDAO {
 
     @Override
     public Proveedor buscarPorId(int id) {
-        try (Connection cn = ConexionBD.obtener();
-                PreparedStatement ps = cn.prepareStatement(SELECT_BASE + "WHERE id_proveedor = ?")) {
+        try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement(SELECT_BASE + "WHERE id_proveedor = ?")) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? mapear(rs) : null;
@@ -71,9 +72,7 @@ public class ProveedorDAO implements IProveedorDAO {
     @Override
     public List<Proveedor> listar() {
         List<Proveedor> lista = new ArrayList<>();
-        try (Connection cn = ConexionBD.obtener();
-                PreparedStatement ps = cn.prepareStatement(SELECT_BASE + "ORDER BY razon_social");
-                ResultSet rs = ps.executeQuery()) {
+        try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement(SELECT_BASE + "ORDER BY razon_social"); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 lista.add(mapear(rs));
             }
@@ -85,12 +84,13 @@ public class ProveedorDAO implements IProveedorDAO {
 
     @Override
     public void actualizar(Proveedor p) {
-        String sql = "UPDATE proveedor SET ruc = ?, razon_social = ?, telefono = ? WHERE id_proveedor = ?";
+        String sql = "UPDATE proveedor SET ruc = ?, razon_social = ?, telefono = ?, estado = ? WHERE id_proveedor = ?";
         try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setString(1, p.getRuc());
             ps.setString(2, p.getRazonSocial());
             ps.setString(3, p.getTelefono());
-            ps.setInt(4, p.getId());
+            ps.setString(4, p.getEstado().name());
+            ps.setInt(5, p.getId());
             ps.executeUpdate();
         } catch (SQLIntegrityConstraintViolationException e) {
             throw new AccesoDatosException("El RUC del proveedor ya esta registrado.", e);
@@ -101,14 +101,31 @@ public class ProveedorDAO implements IProveedorDAO {
 
     @Override
     public void darDeBaja(int id) {
-        throw new UnsupportedOperationException("Los proveedores no se dan de baja (se conserva el historial).");
+        try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement("UPDATE proveedor SET estado = 'INACTIVO' WHERE id_proveedor = ?")) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new AccesoDatosException("No se pudo dar de baja el proveedor.", e);
+        }
+    }
+
+    @Override
+    public boolean eliminar(int id) {
+        try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement("DELETE FROM proveedor WHERE id_proveedor = ?")) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            if (e.getErrorCode() == 1451) { // clave foranea: tiene productos o facturas
+                return false;
+            }
+            throw new AccesoDatosException("No se pudo eliminar el proveedor.", e);
+        }
     }
 
     @Override
     public int siguienteId() {
-        try (Connection cn = ConexionBD.obtener();
-                PreparedStatement ps = cn.prepareStatement("SELECT COALESCE(MAX(id_proveedor), 0) + 1 FROM proveedor");
-                ResultSet rs = ps.executeQuery()) {
+        try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement("SELECT COALESCE(MAX(id_proveedor), 0) + 1 FROM proveedor"); ResultSet rs = ps.executeQuery()) {
             rs.next();
             return rs.getInt(1);
         } catch (SQLException e) {
@@ -121,8 +138,7 @@ public class ProveedorDAO implements IProveedorDAO {
         if (ruc == null) {
             return null;
         }
-        try (Connection cn = ConexionBD.obtener();
-                PreparedStatement ps = cn.prepareStatement(SELECT_BASE + "WHERE ruc = ?")) {
+        try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement(SELECT_BASE + "WHERE ruc = ?")) {
             ps.setString(1, ruc.trim());
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? mapear(rs) : null;
@@ -137,9 +153,8 @@ public class ProveedorDAO implements IProveedorDAO {
     public List<Proveedor> buscar(String texto) {
         String t = "%" + (texto == null ? "" : texto.trim()) + "%";
         List<Proveedor> lista = new ArrayList<>();
-        try (Connection cn = ConexionBD.obtener();
-                PreparedStatement ps = cn.prepareStatement(SELECT_BASE
-                        + "WHERE razon_social LIKE ? OR ruc LIKE ? ORDER BY razon_social")) {
+        try (Connection cn = ConexionBD.obtener(); PreparedStatement ps = cn.prepareStatement(SELECT_BASE
+                + "WHERE razon_social LIKE ? OR ruc LIKE ? ORDER BY razon_social")) {
             ps.setString(1, t);
             ps.setString(2, t);
             try (ResultSet rs = ps.executeQuery()) {

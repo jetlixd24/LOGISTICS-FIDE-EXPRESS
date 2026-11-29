@@ -123,4 +123,28 @@ public class TransportistaDAO implements ITransportistaDAO {
         }
         return lista;
     }
+        @Override
+    public boolean eliminar(int id) {
+        try (Connection cn = ConexionBD.obtener()) {
+            cn.setAutoCommit(false);
+            try (PreparedStatement p1 = cn.prepareStatement("DELETE FROM transportista WHERE id_usuario = ?");
+                    PreparedStatement p2 = cn.prepareStatement("DELETE FROM usuario WHERE id_usuario = ?")) {
+                p1.setInt(1, id);
+                p1.executeUpdate();
+                p2.setInt(1, id);
+                p2.executeUpdate();
+                cn.commit();
+                return true;
+            } catch (SQLException e) {
+                cn.rollback();
+                if (e.getErrorCode() == 1451) { // clave foránea: tiene vehículos o facturas
+                    return false;
+                }
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new AccesoDatosException("No se pudo eliminar el transportista.", e);
+        }
+    }
+    
 }

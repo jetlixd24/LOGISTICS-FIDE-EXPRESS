@@ -32,7 +32,7 @@ public final class Navegador {
             Class<?> c = Class.forName("logisticsfideexpress.vista." + paquete + "." + clase);
             JFrame f = (JFrame) c.getConstructor(ServiceFactory.class).newInstance(gestor);
             ABIERTAS.put(clave, f);
-            f.setVisible(true);
+            Animador.mostrarConFade(f);
         } catch (ClassNotFoundException | NoSuchMethodException e) {
             JOptionPane.showMessageDialog(null, "El modulo " + clase + " aun no esta disponible.",
                     "En construccion", JOptionPane.INFORMATION_MESSAGE);
