@@ -53,7 +53,7 @@ public class FrmMenuTransportista extends JFrame {
         setMinimumSize(new Dimension(940, 600));
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
-        add(crearMenu(), BorderLayout.WEST);
+        add(crearMenu(), BorderLayout.NORTH);
         add(crearInicio(), BorderLayout.CENTER);
 
         actualizarCifras();
@@ -109,20 +109,28 @@ public class FrmMenuTransportista extends JFrame {
 
     // ---------- inicio ----------
     private JPanel crearInicio() {
-        JPanel p = new JPanel(new BorderLayout());
+        JPanel p = new JPanel(new BorderLayout(0, 20));
         p.setBackground(Tema.FONDO);
         p.setBorder(BorderFactory.createEmptyBorder(28, 32, 28, 32));
 
         JPanel cab = new JPanel();
-        cab.setOpaque(false);
+        cab.setBackground(Tema.AZUL);
+        cab.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         cab.setLayout(new BoxLayout(cab, BoxLayout.Y_AXIS));
         JLabel t = Estilo.titulo("Bienvenido, " + Sesion.getUsuario().getNombre());
         t.setAlignmentX(LEFT_ALIGNMENT);
         JLabel s = Estilo.suave("Consulta tus viajes, registra gastos y revisa tus liquidaciones y pagos.");
         s.setAlignmentX(LEFT_ALIGNMENT);
+        JLabel indicador = Estilo.suave("LOGISTICS FIDE EXPRESS  /  PANEL DE CONTROL");
+        indicador.setAlignmentX(LEFT_ALIGNMENT);
+        cab.add(indicador);
+        cab.add(Box.createVerticalStrut(8));
         cab.add(t);
         cab.add(s);
-        cab.add(Box.createVerticalStrut(22));
+        cab.add(Box.createVerticalStrut(4));
+        t.setForeground(Tema.BLANCO);
+        s.setForeground(Tema.BLANCO);
+        indicador.setForeground(Tema.BLANCO);
         p.add(cab, BorderLayout.NORTH);
 
         JPanel rejilla = new JPanel(new GridLayout(1, 3, 18, 18));
@@ -158,7 +166,7 @@ public class FrmMenuTransportista extends JFrame {
         PanelTarjeta c = new PanelTarjeta();
         c.setLayout(new BoxLayout(c, BoxLayout.Y_AXIS));
         c.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        c.setPreferredSize(new Dimension(240, 150));
+        c.setPreferredSize(new Dimension(240, 138));
         JLabel l = Estilo.etiqueta(titulo);
         l.setAlignmentX(LEFT_ALIGNMENT);
         cifra.setAlignmentX(LEFT_ALIGNMENT);

@@ -21,12 +21,12 @@ public final class Tema {
     public static final Color VERDE = new Color(39, 150, 96);
     public static final Color SELECCION = new Color(253, 232, 205);
 
-    public static final Font TITULO = new Font("Segoe UI", Font.BOLD, 24);
-    public static final Font SUBTITULO = new Font("Segoe UI", Font.BOLD, 15);
+    public static final Font TITULO = new Font("Segoe UI", Font.BOLD, 27);
+    public static final Font SUBTITULO = new Font("Segoe UI", Font.BOLD, 16);
     public static final Font NORMAL = new Font("Segoe UI", Font.PLAIN, 13);
     public static final Font NEGRITA = new Font("Segoe UI", Font.BOLD, 13);
     public static final Font PEQUENA = new Font("Segoe UI", Font.PLAIN, 12);
-    public static final Font CIFRA = new Font("Segoe UI", Font.BOLD, 36);
+    public static final Font CIFRA = new Font("Segoe UI", Font.BOLD, 40);
 
     private Tema() { }
 }

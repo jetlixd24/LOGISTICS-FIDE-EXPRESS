@@ -28,16 +28,19 @@ public abstract class FrmBase extends JFrame {
         setLayout(new BorderLayout());
 
         JPanel encabezado = new JPanel(new BorderLayout());
-        encabezado.setBackground(Tema.AZUL);
-        encabezado.setBorder(new EmptyBorder(14, 24, 12, 24));
+        encabezado.setBackground(Tema.AZUL_OSCURO);
+        encabezado.setBorder(new EmptyBorder(18, 24, 18, 24));
         JLabel lbl = new JLabel(titulo);
         lbl.setFont(Tema.TITULO);
-        lbl.setForeground(java.awt.Color.WHITE);
+        lbl.setForeground(Tema.BLANCO);
+        JLabel marca = Estilo.suave("LOGISTICS / FIDE EXPRESS");
+        marca.setForeground(Tema.NARANJA);
+        encabezado.add(marca, BorderLayout.EAST);
         encabezado.add(lbl, BorderLayout.WEST);
 
         JPanel franja = new JPanel();
         franja.setBackground(Tema.NARANJA);
-        franja.setPreferredSize(new Dimension(0, 4));
+        franja.setPreferredSize(new Dimension(0, 6));
 
         JPanel norte = new JPanel(new BorderLayout());
         norte.add(encabezado, BorderLayout.CENTER);
