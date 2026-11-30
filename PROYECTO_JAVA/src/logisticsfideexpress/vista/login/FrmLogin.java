@@ -22,7 +22,7 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
-import logisticsfideexpress.controlador.GestorLogistico;
+import logisticsfideexpress.servicio.ServiceFactory;
 import logisticsfideexpress.excepciones.OperacionNoPermitidaException;
 import logisticsfideexpress.excepciones.ValidacionException;
 import logisticsfideexpress.util.Sesion;
@@ -33,20 +33,20 @@ import logisticsfideexpress.vista.componentes.BotonRedondeado;
 import logisticsfideexpress.vista.componentes.Estilo;
 import logisticsfideexpress.vista.componentes.Formulario;
 import logisticsfideexpress.vista.componentes.Tema;
-
+import logisticsfideexpress.vista.transportista.FrmMenuTransportista;
 /** RF01, RF03: inicio de sesion; abre el menu segun el rol. */
 public class FrmLogin extends JFrame {
 
     /** Ponlo en false para ocultar la ayuda con el usuario de prueba. */
     private static final boolean MOSTRAR_AYUDA = false;
 
-    private final GestorLogistico gestor;
+    private final ServiceFactory gestor;
     private final JTextField txtCorreo = Estilo.campo();
     private final JPasswordField txtClave = Estilo.clave();
     private final JLabel lblMensaje = new JLabel(" ");
     private final BotonRedondeado btnIngresar = Estilo.botonPrimario("Ingresar");
 
-    public FrmLogin(GestorLogistico gestor) {
+    public FrmLogin(ServiceFactory gestor) {
         this.gestor = gestor;
         setTitle("LOGISTICS FIDE EXPRESS - Inicio de sesion");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -189,11 +189,13 @@ public class FrmLogin extends JFrame {
         try {
             gestor.getUsuarios().login(txtCorreo.getText(), new String(txtClave.getPassword()));
             dispose();
-            if (Sesion.esAdministrador()) {
-                new FrmMenuAdministrador(gestor).setVisible(true);
-            } else {
-                new FrmMenuCliente(gestor).setVisible(true);
-            }
+if (Sesion.esAdministrador()) {
+    new FrmMenuAdministrador(gestor).setVisible(true);
+} else if (Sesion.esTransportista()) {
+    new FrmMenuTransportista(gestor).setVisible(true);
+} else {
+    new FrmMenuCliente(gestor).setVisible(true);
+}
         } catch (ValidacionException | OperacionNoPermitidaException ex) {
             lblMensaje.setText(ex.getMessage());
             txtClave.setText("");

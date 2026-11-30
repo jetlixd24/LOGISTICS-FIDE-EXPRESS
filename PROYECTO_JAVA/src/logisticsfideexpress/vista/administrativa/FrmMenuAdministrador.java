@@ -14,7 +14,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import logisticsfideexpress.controlador.GestorLogistico;
+import logisticsfideexpress.servicio.ServiceFactory;
 import logisticsfideexpress.modelo.Usuario;
 import logisticsfideexpress.modelo.enums.EstadoFactura;
 import logisticsfideexpress.modelo.enums.EstadoServicio;
@@ -25,7 +25,7 @@ import logisticsfideexpress.vista.componentes.MenuLateral;
 import logisticsfideexpress.vista.componentes.Navegador;
 import logisticsfideexpress.vista.componentes.PanelTarjeta;
 import logisticsfideexpress.vista.componentes.Tema;
-
+import logisticsfideexpress.vista.componentes.Animador;
 /** RF03, RF04: menu principal del administrador con acceso a todos los modulos. */
 public class FrmMenuAdministrador extends JFrame {
 
@@ -35,14 +35,14 @@ public class FrmMenuAdministrador extends JFrame {
         int obtener() throws Exception;
     }
 
-    private final GestorLogistico gestor;
+    private final ServiceFactory gestor;
     private final JLabel lblClientes = cifra();
     private final JLabel lblVehiculos = cifra();
     private final JLabel lblPendientes = cifra();
     private final JLabel lblBajoMinimo = cifra();
     private final JLabel lblFacturas = cifra();
 
-    public FrmMenuAdministrador(GestorLogistico gestor) {
+    public FrmMenuAdministrador(ServiceFactory gestor) {
         if (!Sesion.esAdministrador()) {
             throw new IllegalStateException("Acceso solo para administradores.");
         }
@@ -84,7 +84,9 @@ public class FrmMenuAdministrador extends JFrame {
         m.item("Transportistas", () -> abrir("FrmTransportistas"));
         m.item("Conductores", () -> abrir("FrmConductores"));
         m.item("Vehiculos", () -> abrir("FrmVehiculos"));
+        m.item("Mantenimientos", () -> abrir("FrmMantenimientos"));
         m.item("Almacen", () -> abrir("FrmAlmacen"));
+        m.item("Proveedores", () -> abrir("FrmProveedores"));
 
         m.seccion("Servicios");
         m.item("Solicitudes y servicios", () -> abrir("FrmServicios"));
@@ -93,8 +95,8 @@ public class FrmMenuAdministrador extends JFrame {
 
         m.seccion("Finanzas y reportes");
         m.item("Costos de viaje", () -> abrir("FrmCostos"));
-        m.item("Facturas", () -> abrir("FrmFacturas"));
-        m.item("Pagos", () -> abrir("FrmPagos"));
+     m.item("Emitir facturas", () -> abrir("FrmFacturas"));
+m.item("Finanzas", () -> abrir("FrmFinanzas"));
         m.item("Liquidaciones", () -> abrir("FrmLiquidaciones"));
         m.item("Reportes", () -> abrir("FrmReportes"));
 
@@ -213,7 +215,7 @@ public class FrmMenuAdministrador extends JFrame {
 
     private void poner(JLabel etiqueta, Conteo conteo) {
         try {
-            etiqueta.setText(String.valueOf(conteo.obtener()));
+            Animador.contarEntero(etiqueta, conteo.obtener());
         } catch (Exception ex) {
             etiqueta.setText("-");
         }

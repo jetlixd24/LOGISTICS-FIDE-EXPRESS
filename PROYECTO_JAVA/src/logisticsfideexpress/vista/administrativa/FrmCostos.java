@@ -10,7 +10,7 @@ import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
-import logisticsfideexpress.controlador.GestorLogistico;
+import logisticsfideexpress.servicio.ServiceFactory;
 import logisticsfideexpress.modelo.CostoViaje;
 import logisticsfideexpress.modelo.ServicioTransporte;
 import logisticsfideexpress.modelo.enums.EstadoGasto;
@@ -19,20 +19,24 @@ import logisticsfideexpress.vista.componentes.BotonRedondeado;
 import logisticsfideexpress.vista.componentes.Estilo;
 import logisticsfideexpress.vista.componentes.Formato;
 import logisticsfideexpress.vista.componentes.Formulario;
-import logisticsfideexpress.vista.componentes.FrmMantenimiento;
+import logisticsfideexpress.vista.componentes.FrmCrudBase;
 import logisticsfideexpress.vista.componentes.Opcion;
 import logisticsfideexpress.vista.componentes.Tema;
 
-/** RF29 a RF32: registrar gastos de viaje, aprobarlos o rechazarlos y ver el total aprobado por servicio. */
+/**
+ * RF29 a RF32: registrar gastos de viaje, aprobarlos o rechazarlos y ver el
+ * total aprobado por servicio.
+ */
 @SuppressWarnings("unchecked")
-public class FrmCostos extends FrmMantenimiento {
+public class FrmCostos extends FrmCrudBase {
 
     private static final String TODOS = "Todos";
 
-    private final GestorLogistico gestor;
+    private final ServiceFactory gestor;
     private final DefaultTableModel modelo = modelo("ID", "Servicio N.", "Ruta", "Tipo de gasto", "Monto",
             "Fecha", "Estado");
     private final JTable tabla = new JTable(modelo);
+    
     private final JComboBox<Opcion<ServicioTransporte>> cmbServicio = new JComboBox<>();
     private final JComboBox<String> cmbTipo = new JComboBox<>(new String[]{"combustible", "peaje",
         "viaticos", "mantenimiento", "estiba", "otros"});
@@ -45,7 +49,8 @@ public class FrmCostos extends FrmMantenimiento {
     private final BotonRedondeado btnRechazar = Estilo.botonPeligro("Rechazar gasto seleccionado");
     private boolean cargando = false;
 
-    public FrmCostos(GestorLogistico gestor) {
+
+    public FrmCostos(ServiceFactory gestor) {
         super("Costos de viaje", 1320, 760);
         this.gestor = gestor;
         cmbServicio.setFont(Tema.NORMAL);
@@ -129,7 +134,8 @@ public class FrmCostos extends FrmMantenimiento {
             for (CostoViaje c : lista) {
                 ServicioTransporte s = c.getServicio();
                 modelo.addRow(new Object[]{c.getId(), s.getId(), s.getOrigen() + " -> " + s.getDestino(),
-                    c.getTipo(), Formato.moneda(c.getMonto()), c.getFecha().format(Formato.FECHA), c.getEstado()});
+                    c.getTipo(), Formato.moneda(c.getMonto()), c.getFecha().format(Formato.FECHA), c.getEstado(), c.getReportadoPor()
+                    == null ? "-" : c.getReportadoPor().getNombre()});
             }
             botonesResolver(false);
         } catch (Exception ex) {
@@ -204,4 +210,5 @@ public class FrmCostos extends FrmMantenimiento {
             error(ex);
         }
     }
+
 }
