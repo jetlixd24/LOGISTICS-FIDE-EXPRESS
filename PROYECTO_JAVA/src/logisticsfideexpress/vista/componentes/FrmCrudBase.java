@@ -11,8 +11,8 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * Ventana base de los modulos de gestion: tarjeta con formulario a la izquierda
- * y tabla con barra de busqueda a la derecha.
+ * Ventana base de los modulos de gestion: tarjeta con formulario a la derecha
+ * y tabla con barra de busqueda a la izquierda.
  */
 public abstract class FrmCrudBase extends FrmBase {
 
@@ -39,11 +39,11 @@ public abstract class FrmCrudBase extends FrmBase {
         return barra;
     }
 
-    /** Arma el panel: tarjeta con formulario y botones a la izquierda, componente libre a la derecha. */
+    /** Arma el panel: tarjeta con formulario y botones a la derecha, componente libre a la izquierda. */
     protected JPanel armar(String subtitulo, JComponent formulario, JComponent botones, JComponent derecha) {
         PanelTarjeta izq = new PanelTarjeta();
         izq.setLayout(new BorderLayout(0, 8));
-        izq.setPreferredSize(new Dimension(340, 0));
+        izq.setPreferredSize(new Dimension(380, 0));
         izq.add(Estilo.subtitulo(subtitulo), BorderLayout.NORTH);
         JScrollPane sp = new JScrollPane(formulario);
         sp.setBorder(BorderFactory.createEmptyBorder());
@@ -55,16 +55,27 @@ public abstract class FrmCrudBase extends FrmBase {
 
         JPanel p = new JPanel(new BorderLayout(18, 0));
         p.setOpaque(false);
-        p.add(izq, BorderLayout.WEST);
-        p.add(derecha, BorderLayout.CENTER);
+        javax.swing.JSplitPane division = new javax.swing.JSplitPane(javax.swing.JSplitPane.HORIZONTAL_SPLIT, derecha, izq);
+        division.setResizeWeight(0.65);
+        division.setDividerSize(8);
+        division.setBorder(null);
+        division.setContinuousLayout(true);
+        division.addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && division.isShowing()) {
+                javax.swing.SwingUtilities.invokeLater(() -> division.setDividerLocation(0.65));
+            }
+        });
+        derecha.setMinimumSize(new Dimension(240, 100));
+        izq.setMinimumSize(new Dimension(300, 140));
+        p.add(division, BorderLayout.CENTER);
         return p;
     }
 
     /** Igual que armar con la derecha formada por una barra superior y una tabla. */
     protected JPanel armar(String subtitulo, JComponent formulario, JComponent botones,
             JComponent barra, JTable tabla) {
-        JPanel der = new JPanel(new BorderLayout(0, 10));
-        der.setOpaque(false);
+        JPanel der = new PanelTarjeta();
+        der.setLayout(new BorderLayout(0, 14));
         der.add(barra, BorderLayout.NORTH);
         der.add(Estilo.tabla(tabla), BorderLayout.CENTER);
         return armar(subtitulo, formulario, botones, der);

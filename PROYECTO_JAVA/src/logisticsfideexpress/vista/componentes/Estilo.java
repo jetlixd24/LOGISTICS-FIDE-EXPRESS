@@ -109,7 +109,7 @@ public final class Estilo {
 
     private static Border borde(Color color) {
         return BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(color, 2),
+                BorderFactory.createLineBorder(color, 1, true),
                 BorderFactory.createEmptyBorder(4, 10, 4, 10));
     }
 
@@ -131,7 +131,7 @@ public final class Estilo {
     public static JScrollPane tabla(JTable t) {
         t.setFont(Tema.NORMAL);
         t.setForeground(Tema.TEXTO);
-        t.setRowHeight(30);
+        t.setRowHeight(36);
         t.setShowVerticalLines(false);
         t.setGridColor(new Color(232, 235, 241));
         t.setSelectionBackground(Tema.SELECCION);
@@ -143,12 +143,12 @@ public final class Estilo {
 
         JTableHeader h = t.getTableHeader();
         h.setReorderingAllowed(false);
-        h.setPreferredSize(new Dimension(0, 34));
+        h.setPreferredSize(new Dimension(0, 40));
         DefaultTableCellRenderer r = new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable tb, Object v, boolean s, boolean f, int row, int col) {
                 super.getTableCellRendererComponent(tb, v, s, f, row, col);
-                setBackground(Tema.AZUL);
+                setBackground(Tema.AZUL_OSCURO);
                 setForeground(Color.WHITE);
                 setFont(Tema.NEGRITA);
                 setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
@@ -156,6 +156,15 @@ public final class Estilo {
             }
         };
         h.setDefaultRenderer(r);
+        t.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override public Component getTableCellRendererComponent(JTable tb, Object v, boolean s, boolean f, int row, int col) {
+                super.getTableCellRendererComponent(tb, v, s, f, row, col);
+                setBackground(s ? Tema.SELECCION : (row % 2 == 0 ? Tema.BLANCO : Tema.FONDO));
+                setForeground(Tema.TEXTO);
+                setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+                return this;
+            }
+        });
 
         JScrollPane sp = new JScrollPane(t);
         sp.setBorder(BorderFactory.createLineBorder(Tema.BORDE));

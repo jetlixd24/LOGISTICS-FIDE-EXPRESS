@@ -26,9 +26,9 @@ public class BotonRedondeado extends JButton {
         setBorderPainted(false);
         setFocusPainted(false);
         setOpaque(false);
-        setForeground(Color.WHITE);
+        setForeground(normal.equals(Tema.NARANJA) ? Tema.AZUL_OSCURO : Color.WHITE);
         setFont(Tema.NEGRITA);
-        setBorder(new EmptyBorder(9, 22, 9, 22));
+        setBorder(new EmptyBorder(10, 16, 10, 16));
         setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         addMouseListener(new MouseAdapter() {
             @Override
@@ -71,7 +71,11 @@ public class BotonRedondeado extends JButton {
             c = hover;
         }
         g2.setColor(c);
-        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 14, 14);
+        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 9, 9);
+        if (hasFocus()) {
+            g2.setColor(normal.equals(Tema.NARANJA) ? Tema.AZUL_OSCURO : Color.WHITE);
+            g2.drawRoundRect(3, 3, getWidth()-7, getHeight()-7, 7, 7);
+        }
         g2.dispose();
         super.paintComponent(g);
     }

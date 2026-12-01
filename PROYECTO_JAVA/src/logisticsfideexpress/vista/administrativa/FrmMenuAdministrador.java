@@ -54,7 +54,7 @@ public class FrmMenuAdministrador extends JFrame {
         setMinimumSize(new Dimension(980, 620));
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
-        add(crearMenu(), BorderLayout.WEST);
+        add(crearMenu(), BorderLayout.NORTH);
         add(crearPrincipal(), BorderLayout.CENTER);
         actualizarCifras();
 
@@ -74,7 +74,7 @@ public class FrmMenuAdministrador extends JFrame {
         return l;
     }
 
-    // ---------- menu lateral ----------
+    // ---------- menu superior ----------
     private MenuLateral crearMenu() {
         MenuLateral m = new MenuLateral("LOGISTICS", "FIDE EXPRESS  |  Administrador");
 
@@ -125,24 +125,32 @@ m.item("Finanzas", () -> abrir("FrmFinanzas"));
 
     // ---------- area principal ----------
     private JPanel crearPrincipal() {
-        JPanel p = new JPanel(new BorderLayout());
+        JPanel p = new JPanel(new BorderLayout(0, 20));
         p.setBackground(Tema.FONDO);
         p.setBorder(BorderFactory.createEmptyBorder(28, 32, 28, 32));
 
         JPanel cab = new JPanel();
-        cab.setOpaque(false);
+        cab.setBackground(Tema.AZUL);
+        cab.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         cab.setLayout(new BoxLayout(cab, BoxLayout.Y_AXIS));
         JLabel t = Estilo.titulo("Panel administrativo");
         t.setAlignmentX(LEFT_ALIGNMENT);
         JLabel s = Estilo.suave("Bienvenido, " + Sesion.getUsuario().getNombre()
-                + ". Haz clic en una tarjeta o usa el menu de la izquierda.");
+                + ". Haz clic en una tarjeta o usa el menu superior.");
         s.setAlignmentX(LEFT_ALIGNMENT);
+        JLabel indicador = Estilo.suave("LOGISTICS FIDE EXPRESS  /  PANEL DE CONTROL");
+        indicador.setAlignmentX(LEFT_ALIGNMENT);
+        cab.add(indicador);
+        cab.add(Box.createVerticalStrut(8));
         cab.add(t);
         cab.add(s);
-        cab.add(Box.createVerticalStrut(22));
+        cab.add(Box.createVerticalStrut(4));
+        t.setForeground(Tema.BLANCO);
+        s.setForeground(Tema.BLANCO);
+        indicador.setForeground(Tema.BLANCO);
         p.add(cab, BorderLayout.NORTH);
 
-        JPanel rejilla = new JPanel(new GridLayout(2, 3, 18, 18));
+        JPanel rejilla = new JPanel(new GridLayout(2, 3, 12, 12));
         rejilla.setOpaque(false);
         rejilla.add(tarjeta("Clientes registrados", lblClientes, "FrmClientes"));
         rejilla.add(tarjeta("Vehiculos en flota", lblVehiculos, "FrmVehiculos"));
@@ -153,7 +161,11 @@ m.item("Finanzas", () -> abrir("FrmFinanzas"));
         JPanel envoltura = new JPanel(new BorderLayout());
         envoltura.setOpaque(false);
         envoltura.add(rejilla, BorderLayout.NORTH);
-        p.add(envoltura, BorderLayout.CENTER);
+        javax.swing.JScrollPane scroll = new javax.swing.JScrollPane(envoltura);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(Tema.FONDO);
+        scroll.getVerticalScrollBar().setUnitIncrement(18);
+        p.add(scroll, BorderLayout.CENTER);
         return p;
     }
 
@@ -161,7 +173,7 @@ m.item("Finanzas", () -> abrir("FrmFinanzas"));
         PanelTarjeta c = new PanelTarjeta();
         c.setLayout(new BoxLayout(c, BoxLayout.Y_AXIS));
         c.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        c.setPreferredSize(new Dimension(240, 150));
+        c.setPreferredSize(new Dimension(240, 138));
         JLabel l = Estilo.etiqueta(titulo);
         cifra.setAlignmentX(LEFT_ALIGNMENT);
         l.setAlignmentX(LEFT_ALIGNMENT);
@@ -185,7 +197,7 @@ m.item("Finanzas", () -> abrir("FrmFinanzas"));
 
     private PanelTarjeta tarjetaSesion() {
         PanelTarjeta c = new PanelTarjeta();
-        c.setPreferredSize(new Dimension(240, 150));
+        c.setPreferredSize(new Dimension(240, 138));
         c.setLayout(new BoxLayout(c, BoxLayout.Y_AXIS));
         Usuario u = Sesion.getUsuario();
         JLabel a = Estilo.etiqueta("Sesion activa");
